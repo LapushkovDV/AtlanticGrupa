@@ -448,23 +448,36 @@ procedure RasprPalletesBySpSopr;
       ATL_PickingRep_HEAD.nrec   := 0h;
       ATL_PickingRep_HEAD.cPickingRepLog := ATL_PickingRep_LOG.nrec;
      Insert Current ATL_PickingRep_HEAD;
+     MyLog('  Insert Current ATL_PickingRep_HEAD ATL_PickingRep_HEAD.wStatus = ' + string(ATL_PickingRep_HEAD.wStatus));
+
+
       _loop tmpPickingRep_sp where ((tmpPickingRep_Head.nrec == tmpPickingRep_sp.cHead))
        {
          ATL_PickingRep_Spec.buffer  := type$ATL_PickingRep_Spec(tmpPickingRep_sp.buffer);
          ATL_PickingRep_Spec.nrec    := 0h;
          ATL_PickingRep_Spec.cHead   := ATL_PickingRep_HEAD.nrec;
         Insert Current ATL_PickingRep_Spec;
+       MyLog('  Insert Current ATL_PickingRep_Spec ');
+
        } // _loop tmpPickingRep_sp where ((tmpPickingRep_Head.nrec == tmpPickingRep_sp.cHead))
     CopyMoveFile(Folder_input+ ATL_PickingRep_head.Filename,Folder_To + datetostr(cur_date,'\YYYY\MM\DD-MM-YYYY\')+ATL_PickingRep_head.Filename, true, ecmfClientFrom  + ecmfClientTo );
+     MyLog('  start CheckCisInCRPTbyATL_PickingRep_HEAD ');
+
     CheckCisInCRPTbyATL_PickingRep_HEAD(ATL_PickingRep_HEAD.nrec);
+     MyLog('  end CheckCisInCRPTbyATL_PickingRep_HEAD ');
+
 
     // проверяем необходимость расформировывать и сформировавывать заново
 
+    mylog('ATL_PickingRep_HEAD.cSopr = ' + string(ATL_PickingRep_HEAD.cSopr));
+    mylog('ATL_PickingRep_HEAD.wStatus = '+ string(ATL_PickingRep_HEAD.wStatus));
+
     if getfirst katsopr_Chk where ((ATL_PickingRep_HEAD.cSopr == katsopr_Chk.nrec)) = tsok {
-     if extAttr.sGetAttr(coKatOrg, katsopr.corg , 'Сборка неполных паллет в КИТУ') = '1' // надо разбирать и собирать заново
+      mylog('if getfirst katsopr_Chk where ((ATL_PickingRep_HEAD.cSopr == katsopr_Chk.nrec)) = tsok');
+      mylog('extAttr.sGetAttr(coKatOrg, katsopr_Chk.corg , Сборка неполных паллет в КИТУ) = ' + string(extAttr.sGetAttr(coKatOrg, katsopr_Chk.corg , 'Сборка неполных паллет в КИТУ')));
+
+     if extAttr.sGetAttr(coKatOrg, katsopr_Chk.corg , 'Сборка неполных паллет в КИТУ') = '1' // надо разбирать и собирать заново
           and ATL_PickingRep_HEAD.wStatus = 1 { //и в ЧЗ все проверено
-
-
           MyLog('!!!');
           MyLog('Сборка неполных паллет в КИТУ = ДА');
           MyLog('Запускаем формирование DISAGGREGATION_DOCUMENT и AGGREGATION_DOCUMENT');
@@ -594,10 +607,15 @@ procedure RasprPalletesBySpSopr;
 
 
            }  //  if (getfirst ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead)) and upcase(ATL_PickingRep_Spec_chk.datamatrix) <> 'FULL' ) = tsOK {
-         } // адо разбирать и собирать заново и в ЧЗ все проверено
+         } else {// адо разбирать и собирать заново и в ЧЗ все проверено
 
-      } // if getfirst katsopr_Chk where ((ATL_PickingRep_HEAD.cSopr == katsopr_Chk.nrec)) = tsok {
+                MyLog('Сборка неполных паллет в КИТУ = НЕТ');
 
+          }
+      } else {// if getfirst katsopr_Chk where ((ATL_PickingRep_HEAD.cSopr == katsopr_Chk.nrec)) = tsok {
+           MyLog('  !!ERROR NOT! if getfirst fastfirstrow katsopr where  (( tmpPickingRep_Head.cSopr == katsopr.nrec)) = tsOK ');
+
+      }
     MyLog('Обработка файла завершена');
     MyLog('***');
   }  // _loop tmpPickingRep_Head where tmpPickingRep_Head.cSopr <> 0h
