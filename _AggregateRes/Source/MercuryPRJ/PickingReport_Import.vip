@@ -311,6 +311,10 @@ Function checkCount(_cATL_PickingRep_HEAD : comp; _SapCode : string; var _countS
 
 }
 
+function GetSwtatusATL_PickingRep_HEAD(_cATL_PickingRep_HEAD: comp) : word; {
+  if getfirst ATL_PickingRep_HEAD_chk where ((_cATL_PickingRep_HEAD == ATL_PickingRep_HEAD_chk.nrec)) = tsOK then
+    result := ATL_PickingRep_HEAD_chk.wStatus;
+}
 procedure CheckCisInCRPTbyATL_PickingRep_HEAD(_cATL_PickingRep_HEAD: comp);
 {
 
@@ -466,18 +470,18 @@ procedure RasprPalletesBySpSopr;
     CheckCisInCRPTbyATL_PickingRep_HEAD(ATL_PickingRep_HEAD.nrec);
      MyLog('  end CheckCisInCRPTbyATL_PickingRep_HEAD ');
 
-
+    var _wStatus : word = GetSwtatusATL_PickingRep_HEAD(ATL_PickingRep_HEAD.nrec)
     // проверяем необходимость расформировывать и сформировавывать заново
 
     mylog('ATL_PickingRep_HEAD.cSopr = ' + string(ATL_PickingRep_HEAD.cSopr));
-    mylog('ATL_PickingRep_HEAD.wStatus = '+ string(ATL_PickingRep_HEAD.wStatus));
+    mylog('ATL_PickingRep_HEAD.wStatus = '+ string(_wStatus));
 
     if getfirst katsopr_Chk where ((ATL_PickingRep_HEAD.cSopr == katsopr_Chk.nrec)) = tsok {
       mylog('if getfirst katsopr_Chk where ((ATL_PickingRep_HEAD.cSopr == katsopr_Chk.nrec)) = tsok');
       mylog('extAttr.sGetAttr(coKatOrg, katsopr_Chk.corg , Сборка неполных паллет в КИТУ) = ' + string(extAttr.sGetAttr(coKatOrg, katsopr_Chk.corg , 'Сборка неполных паллет в КИТУ')));
 
      if extAttr.sGetAttr(coKatOrg, katsopr_Chk.corg , 'Сборка неполных паллет в КИТУ') = '1' // надо разбирать и собирать заново
-          and ATL_PickingRep_HEAD.wStatus = 1 { //и в ЧЗ все проверено
+          and _wStatus = 1 { //и в ЧЗ все проверено
           MyLog('!!!');
           MyLog('Сборка неполных паллет в КИТУ = ДА');
           MyLog('Запускаем формирование DISAGGREGATION_DOCUMENT и AGGREGATION_DOCUMENT');

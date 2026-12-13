@@ -20,9 +20,10 @@ var
 {
 
 //20221126
- mylog('******');
+ mylog('****** procedure makeLine start');
  mylog('_needPackageReference = ' + _needPackageReference);
  mylog('_ATL_MERCURY_Spec_PALLETSSCC = ' + _ATL_MERCURY_Spec_PALLETSSCC);
+ mylog('SPSOPR.nrec  = ' + string(spsopr.nrec));
  mylog('SPSOPR.npp  = ' + spsopr.npp);
  mylog('_nppSPSOPR  = ' + _nppSPSOPR);
  if   _needPackageReference  // вот тут выделываемся так... надо запустить цикл по ATL_MERCURY_SPEC, а он внизу... решил рекурсивно запустить эту функцию и выводить по одному
@@ -764,4 +765,5 @@ ATL_PickingRep_Spec.DATAMATRIX <> 'FULL'
       }
     }
   releaseDump(ChildOne); // _ Line
+   mylog('****** procedure makeLine end');
 } //MakeLine
