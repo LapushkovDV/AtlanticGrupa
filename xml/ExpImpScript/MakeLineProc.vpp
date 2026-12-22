@@ -686,7 +686,13 @@ if _coAttr_EdiDesadvBox <> 1 or (_isInvoice) // для метро не надо
                          node     := XMLDOMDoc_CreateElement(xmlDoc, 'Package-Reference');
                          ChildTwo := XMLDOMNode_AppendChild(ChildOne, node);
                          //var _labelKol : string =  doubletostr(_kol_in_pos*KATOTPED.KOEF/katOtpedShtuka.KOEF,'66666666');
+
                          var _labelKol : string =  doubletostr(_kol_in_pos,'66666666');
+
+                         if _kol_in_pos <> _skl {
+                             _labelKol :=  doubletostr(_kol_in_pos*KATOTPED.KOEF/katOtpedShtuka.KOEF,'66666666');
+                           }
+
                          mylog('PackageType = CQE, PackageNumber = ' + _labelKol);
                           createEcodCell(ChildTwo, 'PackageType','CQE');
                           createEcodCell(ChildTwo, 'PackageNumber', _labelKol);
