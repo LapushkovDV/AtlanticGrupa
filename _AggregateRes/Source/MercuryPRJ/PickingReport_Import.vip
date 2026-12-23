@@ -493,11 +493,12 @@ procedure RasprPalletesBySpSopr;
 
                _logLong := HttpConnect_LoadFromFile(httpCon, _logFile, 866);
 
-
+          MyLog(' переменная iCRPT_API_Native ');
 
          delete all tDisaggregate;
           if (getfirst ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead))
                                    and upcase(ATL_PickingRep_Spec_chk.datamatrix) <> 'FULL' ) = tsOK {
+               MyLog(' if (getfirst ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead)) and upcase(ATL_PickingRep_Spec_chk.datamatrix) <> FULL= tsOK ');
 
               update current ATL_PickingRep_HEAD set ATL_PickingRep_HEAD.isArchive := true;
                 ATL_PickingRep_HEAD_new.buffer    := ATL_PickingRep_HEAD.buffer;
@@ -508,7 +509,7 @@ procedure RasprPalletesBySpSopr;
 
            var _docOk : boolean = true;
             _loop ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead)) {
-
+             mylog('_loop ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead))  .. ATL_PickingRep_Spec_chk.datamatrix = ' + ATL_PickingRep_Spec_chk.datamatrix);
               if upcase(ATL_PickingRep_Spec_chk.datamatrix) <> 'FULL' {
                    if getfirst tDisaggregate where ((ATL_PickingRep_Spec_chk.SAPCODE == tDisaggregate.SAPCODE
                                                  and ATL_PickingRep_Spec_chk.SSCCWMS == tDisaggregate.SSCCWMS)) <> tsOK {
@@ -525,7 +526,7 @@ procedure RasprPalletesBySpSopr;
 
               }
                   mylog('Начинаем формировать документы DISAGGREGATION_DOCUMENT');
-                  HttpConnect_AddValueToLongString(httpCon, 'Начинаем формировать документы DISAGGREGATION_DOCUMENT', _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'Начинаем формировать документы DISAGGREGATION_DOCUMENT', _logLong);
 
               var _docsIsOk : boolean = true;
              _loop tDisaggregate {
@@ -533,26 +534,26 @@ procedure RasprPalletesBySpSopr;
                var _DocLongString : tptr = iCRPT_API_Native.CreateJSONlongstring_DocDisaggregation(httpCon, tDisaggregate.SSCCWMS, _logLong);
                 if _DocLongString = 0 then {
                   mylog('не удалось сформировать документ DISAGGREGATION_DOCUMENT SSCCWMS = ' + tDisaggregate.SSCCWMS);
-                  HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ DISAGGREGATION_DOCUMENT SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ DISAGGREGATION_DOCUMENT SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
                   _docsIsOk := false;
                   break;
                 }
                var _docID : string = iCRPT_API_Native.CreateDocInCrpt_aggrDisAggr('DISAGGREGATION_DOCUMENT', _DocLongString, _logLong);
                if _docID = '' {
                   mylog('не удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS);
-                  HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
                   _docsIsOk := false;
                  break;
                }
                   mylog('удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS + ' _docID = ' + _docID);
-                  HttpConnect_AddValueToLongString(httpCon, 'удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS + ' _docID = ' + _docID, _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS + ' _docID = ' + _docID, _logLong);
                 if not iCRPT_API_Native.checkDoc(httpCon, _docID, _logLong) then {
                   _docsIsOk := false;
                   break;
                  }
 
                   mylog('Начинаем формировать документы AGGREGATION_DOCUMENT');
-                  HttpConnect_AddValueToLongString(httpCon, 'Начинаем формировать документы AGGREGATION_DOCUMENT', _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'Начинаем формировать документы AGGREGATION_DOCUMENT', _logLong);
                    var _sntins: tptr = HttpConnect_JsonArrayCreate(httpCon);
                    var _SSCCWMS_Count : longint = 0;
                     _loop ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead))
@@ -564,11 +565,11 @@ procedure RasprPalletesBySpSopr;
                        ATL_PickingRep_Spec_new.CHEAD   := ATL_PickingRep_HEAD_new.nrec;
                     }
                   mylog('массив sntins набран');
-                  HttpConnect_AddValueToLongString(httpCon, 'массив sntins набран', _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'массив sntins набран', _logLong);
                   _DocLongString := iCRPT_API_Native.CreateJSONlongstring_DocAggregation(httpCon, tDisaggregate.SSCCWMS, _sntins, _logLong);
                   if _DocLongString = 0 then {
                     mylog('не удалось сформировать документ AGGREGATION_DOCUMENT SSCCWMS = ' + tDisaggregate.SSCCWMS);
-                    HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ AGGREGATION_DOCUMENT SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
+                    //HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ AGGREGATION_DOCUMENT SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
                     _docsIsOk := false;
                     break;
                   }
@@ -576,12 +577,12 @@ procedure RasprPalletesBySpSopr;
                   _docID := iCRPT_API_Native.CreateDocInCrpt_aggrDisAggr('AGGREGATION_DOCUMENT', _DocLongString, _logLong);
                    if _docID = '' {
                       mylog('не удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS);
-                      HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
+                      //HttpConnect_AddValueToLongString(httpCon, 'не удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS, _logLong);
                      _docsIsOk := false;
                      break;
                    }
                   mylog('удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS + ' _docID = ' + _docID);
-                  HttpConnect_AddValueToLongString(httpCon, 'удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS + ' _docID = ' + _docID, _logLong);
+                  //HttpConnect_AddValueToLongString(httpCon, 'удалось сформировать документ через API ЧЗ SSCCWMS = ' + tDisaggregate.SSCCWMS + ' _docID = ' + _docID, _logLong);
                   if not iCRPT_API_Native.checkDoc(httpCon, _docID, _logLong) then {
                     _docsIsOk := false;
                     break;
@@ -610,7 +611,9 @@ procedure RasprPalletesBySpSopr;
               update current ATL_PickingRep_HEAD_new set ATL_PickingRep_HEAD_new.CPICKINGREPLOG := ATL_PickingRep_LOGchk.nrec;
 
 
-           }  //  if (getfirst ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead)) and upcase(ATL_PickingRep_Spec_chk.datamatrix) <> 'FULL' ) = tsOK {
+           } else { //  if (getfirst ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead)) and upcase(ATL_PickingRep_Spec_chk.datamatrix) <> 'FULL' ) = tsOK {
+                MyLog(' FALSE! if (getfirst ATL_PickingRep_Spec_chk where (( ATL_PickingRep_HEAD.nrec == ATL_PickingRep_Spec_chk.cHead)) and upcase(ATL_PickingRep_Spec_chk.datamatrix) <>  FULL <> tsOK ');
+              }
          } else {// адо разбирать и собирать заново и в ЧЗ все проверено
 
                 MyLog('Сборка неполных паллет в КИТУ = НЕТ');
